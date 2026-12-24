@@ -12,11 +12,20 @@ ChatGPT was used to draft the Streamlit UI, modular Python scoring functions, sy
 - GitHub upload succeeded after the repository permissions were updated. All 24 files were read back from `main` and matched the verified source ZIP before this documentation-only status update.
 - Python syntax compilation passed again after materializing the saved package; pytest was not installed in that later environment, so the 13-test result refers to the earlier run.
 
-## Not yet verified
+## Live deployment and browser smoke test — 25 December 2026
 
-- Streamlit full app runtime/GUI. The execution environment could not install Streamlit due to lack of network access, so the app was **not launched in a real Streamlit browser** here.
-- External World Bank API connectivity and responses (API format was tested with a mocked response; live network was not validated here).
-- Streamlit live app creation or public link: **not completed** in this environment.
+- Public Streamlit URL: https://worldguard-intelligence.streamlit.app/ (provided by the participant and successfully opened in a separate browser).
+- All eight screens loaded: Command Center, Global Risk Map, Country Intelligence, India Radar, Crisis Simulator, Early Warnings, Data Explorer and Methodology.
+- Country selector changed the synthetic profile from Argentina (58.5) to India (60.6 displayed; underlying 60.65).
+- Crisis Simulator (Argentina): increasing the hypothetical food-price component by 5 points changed GFVS from 58.5 to 60.0, a +1.5 point change.
+- Early Warnings: increasing the component threshold from 65 to 85 changed demo review flags from 7 to 3 at a fixed overall threshold of 70.
+- Data Explorer displayed the synthetic dataset and CSV export control. A World Bank request for Argentina returned dated general CPI inflation and GDP per capita values with source links.
+- The map and desktop dashboard rendered successfully.
+
+## Remaining validation
+
+- Actual CSV download contents, mobile layout, broader filter/selector edge cases, repeated production availability and all external indicator/country combinations were not exhaustively tested.
+- No operational or scientific validation of GFVS is implied by the successful application smoke tests.
 
 ## Technical and scientific caveats
 
