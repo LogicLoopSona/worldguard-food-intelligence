@@ -2,6 +2,8 @@
 
 **See the signal. Understand the cause.**
 
+**Live demo:** [WORLDGUARD](https://worldguard-intelligence.streamlit.app/) — deployment and all eight screen loads verified on 25 December 2026.
+
 A premium, interactive, explainable Streamlit **Build-track prototype** for exploring how food-price, economic, agricultural and production-stress signals could be combined in a transparent screening workflow.
 
 > [!IMPORTANT]
