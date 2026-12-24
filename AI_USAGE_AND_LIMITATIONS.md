@@ -22,10 +22,17 @@ ChatGPT was used to draft the Streamlit UI, modular Python scoring functions, sy
 - Data Explorer displayed the synthetic dataset and CSV export control. A World Bank request for Argentina returned dated general CPI inflation and GDP per capita values with source links.
 - The map and desktop dashboard rendered successfully.
 
+## Version 0.2 Evidence Lab — 25 December 2026
+
+- Added four FAO food indicators via World Bank WDI, annual observations with explicit missing years, same-year comparison, raw units and source URLs. They are separate from GFVS.
+- Six new offline unittest cases passed for parsing, missing values, aligned years, allowed indicator IDs, conflicting values, and partial fetch failures. Python syntax checking also passed.
+- The updated public app rendered Evidence Lab. Live requests for India and Bangladesh returned the food production index (2024: 139.26 and 135.38, base 2014–2016 = 100) and prevalence of undernourishment (2024: 9.8% and 8.2%). Both displayed a common 2024 reporting year; the chart and CSV export control rendered. These values are published observations/estimates, not GFVS and may be revised.
+- Cereal yield and moderate/severe food insecurity are included as selectable indicators; their deployed requests were not independently tested yet.
+
 ## Remaining validation
 
 - Actual CSV download contents, mobile layout, broader filter/selector edge cases, repeated production availability and all external indicator/country combinations were not exhaustively tested.
-- No operational or scientific validation of GFVS is implied by the successful application smoke tests.
+- No operational or scientific validation of GFVS is implied by the successful application smoke tests. Exact competition SQL/notebook, 12 business answers and CFO memo requirements depend on the assigned brief.
 
 ## Technical and scientific caveats
 
