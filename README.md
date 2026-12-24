@@ -2,7 +2,7 @@
 
 **See the signal. Understand the cause.**
 
-**Live demo:** [WORLDGUARD](https://worldguard-intelligence.streamlit.app/) — deployment and all eight screen loads verified on 25 December 2026.
+**Live demo:** [WORLDGUARD](https://worldguard-intelligence.streamlit.app/) — deployment and all eight original screen loads and the new Evidence Lab verified on 25 December 2026.
 
 A premium, interactive, explainable Streamlit **Build-track prototype** for exploring how food-price, economic, agricultural and production-stress signals could be combined in a transparent screening workflow.
 
@@ -19,6 +19,7 @@ A premium, interactive, explainable Streamlit **Build-track prototype** for expl
 | India Radar | State points on a geographic chart, state comparison and drivers |
 | Crisis Simulator | Interactive sliders changing component scores, immediate recalculation and comparison |
 | Early Warnings | Adjustable thresholds and explainable flags with CSV export |
+| Evidence Lab | Four published FAO/WDI food indicators, historical curves with explicit gaps, same-year comparison, source links and evidence CSV |
 | Data Explorer | Demo data inspection/CSV export + optional real World Bank published context |
 | Methodology | Formula, coverage rules, source links, limitations and architecture |
 
@@ -43,6 +44,8 @@ Open the local URL printed in the console, usually `http://localhost:8501`.
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest -q
+# Evidence Lab offline checks (standard library)
+python -m unittest discover -s tests -p test_evidence.py -v
 ```
 
 ## Deploy on Streamlit Community Cloud
@@ -52,7 +55,7 @@ python -m pytest -q
 3. Click **Create app** → **I have an app** (wording may vary).
 4. Choose repository `LogicLoopSona/worldguard-food-intelligence`, branch `main`, and entrypoint **`app.py`**.
 5. Choose an app address if available and click **Deploy**. Copy the *actual* `https://...streamlit.app` URL from your dashboard; it cannot be inferred in advance.
-6. Open the public app in an incognito browser, test all 8 pages, check deployment logs for errors, and keep it available through the competition's required period.
+6. Open the public app in an incognito browser, test all 9 pages, check deployment logs for errors, and keep it available through the competition's required period.
 
 Official instructions: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy
 
@@ -74,7 +77,8 @@ Official instructions: https://docs.streamlit.io/deploy/streamlit-community-clou
 - `data/demo_countries.csv` — 25 entirely synthetic country observations (made up for an interface demo).
 - `data/demo_india.csv` — 12 entirely synthetic state examples, located by **approximate state capital coordinates**, not polygons.
 - `worldguard/worldbank.py` — optional calls to the documented [World Bank Indicators API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries), for general CPI inflation and GDP per capita. Values are labeled with source and *published year*. **CPI here is not a food-price indicator.**
-- No dataset inside the bundled app should be interpreted as measured food insecurity.
+- `worldguard/evidence.py` — separately retrieves published FAO/WDI annual food production index, cereal yield, undernourishment and moderate/severe food insecurity. Each observation is tied to its indicator, year, unit and source. No value is imputed or blended into GFVS.
+- Synthetic bundled scores must not be interpreted as measured food insecurity. Evidence Lab displays published estimates instead.
 
 ## Project layout
 
@@ -85,6 +89,7 @@ worldguard/scenarios.py       # scenario score-point changes
 worldguard/alerts.py          # deterministic alert rules
 worldguard/data.py            # synthetic data loaders + synthetic trend
 worldguard/worldbank.py       # optional external source with provenance
+worldguard/evidence.py        # annual FAO/WDI observations, partial failures and comparable years
 worldguard/__init__.py
 data/demo_countries.csv
 data/demo_india.csv
