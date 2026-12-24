@@ -4,7 +4,7 @@ Repository URL:
 https://github.com/LogicLoopSona/worldguard-food-intelligence
 
 Live app URL:
-[PASTE THE ACTUAL VERIFIED streamlit.app LINK; DO NOT SUBMIT THE PROFILE URL]
+https://worldguard-intelligence.streamlit.app/
 
 Three lines about the project:
 1. WORLDGUARD is an interactive, explainable food-vulnerability screening proof of concept with global and India-focused exploration.
@@ -12,4 +12,4 @@ Three lines about the project:
 3. Optional published World Bank economic context is displayed independently with source and year; the prototype score is not a validated food-security classification.
 
 AI usage:
-ChatGPT assisted with design, code, tests and documentation; I reviewed and tested the components I submit and will describe the actual verification and limitations in the walkthrough.
+ChatGPT assisted with design, code, tests and documentation; Browser smoke tests were conducted with ChatGPT assistance; I will independently review and understand the application and describe the actual verification and limitations in the walkthrough.
