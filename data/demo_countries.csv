@@ -1,0 +1,26 @@
+country,iso3,region,price,economic,agricultural,production,source_type
+India,IND,South Asia,62,58,67,54,Synthetic demonstration
+Bangladesh,BGD,South Asia,71,66,61,58,Synthetic demonstration
+Nepal,NPL,South Asia,54,60,63,52,Synthetic demonstration
+Pakistan,PAK,South Asia,76,72,70,65,Synthetic demonstration
+Kenya,KEN,Sub-Saharan Africa,68,73,64,60,Synthetic demonstration
+Ethiopia,ETH,Sub-Saharan Africa,79,78,74,71,Synthetic demonstration
+Nigeria,NGA,Sub-Saharan Africa,73,75,62,68,Synthetic demonstration
+Brazil,BRA,Latin America,39,43,46,42,Synthetic demonstration
+Mexico,MEX,Latin America,42,48,40,44,Synthetic demonstration
+United States,USA,North America,24,18,31,25,Synthetic demonstration
+Canada,CAN,North America,22,20,29,28,Synthetic demonstration
+Germany,DEU,Europe,28,17,24,23,Synthetic demonstration
+France,FRA,Europe,26,19,22,25,Synthetic demonstration
+Ukraine,UKR,Europe,66,57,75,72,Synthetic demonstration
+Australia,AUS,Oceania,25,21,35,31,Synthetic demonstration
+Indonesia,IDN,East Asia & Pacific,49,54,51,47,Synthetic demonstration
+Philippines,PHL,East Asia & Pacific,58,61,57,50,Synthetic demonstration
+Japan,JPN,East Asia & Pacific,31,24,28,26,Synthetic demonstration
+Yemen,YEM,Middle East,84,86,77,73,Synthetic demonstration
+Egypt,EGY,North Africa,69,64,59,55,Synthetic demonstration
+South Africa,ZAF,Sub-Saharan Africa,52,49,57,43,Synthetic demonstration
+Thailand,THA,East Asia & Pacific,41,37,53,44,Synthetic demonstration
+Turkey,TUR,Europe & Central Asia,73,58,49,46,Synthetic demonstration
+Argentina,ARG,Latin America,78,57,45,48,Synthetic demonstration
+Peru,PER,Latin America,48,52,60,56,Synthetic demonstration

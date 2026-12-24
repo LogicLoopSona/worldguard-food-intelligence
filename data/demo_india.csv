@@ -1,0 +1,13 @@
+state,capital_lat,capital_lon,price,economic,agricultural,production,source_type
+Uttar Pradesh,26.85,80.95,68,54,61,57,Synthetic demonstration
+Rajasthan,26.91,75.79,72,63,76,59,Synthetic demonstration
+Maharashtra,19.08,72.88,58,51,64,62,Synthetic demonstration
+Bihar,25.59,85.14,74,70,58,55,Synthetic demonstration
+Punjab,30.73,76.78,43,39,52,67,Synthetic demonstration
+Karnataka,12.97,77.59,51,48,57,54,Synthetic demonstration
+Tamil Nadu,13.08,80.27,46,44,49,52,Synthetic demonstration
+Madhya Pradesh,23.26,77.41,62,57,66,60,Synthetic demonstration
+West Bengal,22.57,88.36,65,59,56,52,Synthetic demonstration
+Gujarat,23.03,72.58,53,44,61,50,Synthetic demonstration
+Odisha,20.30,85.82,65,61,67,58,Synthetic demonstration
+Assam,26.14,91.74,67,64,68,55,Synthetic demonstration
