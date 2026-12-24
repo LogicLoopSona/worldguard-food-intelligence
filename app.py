@@ -14,6 +14,8 @@ import requests
 import streamlit as st
 
 from worldguard.alerts import build_alert
+from worldguard.evidence import (EVIDENCE, SOURCE as EVIDENCE_SOURCE, fetch_comparison,
+                                 latest_common_year, source_url as evidence_source_url)
 from worldguard.data import illustrative_trend, load_countries, load_india
 from worldguard.scenarios import scenario_comparison
 from worldguard.scoring import COMPONENTS, calculate_gfvs, contributions, screening_band
@@ -143,17 +145,17 @@ def labeled_warning():
 
 def source_panel():
     st.markdown("""<div class="wg-panel"><div class="wg-panel-title">Data trust · Explicit provenance</div>
-    <div class="wg-panel-desc">Global and India screening values: synthetic demonstration only. Optional World Bank macroeconomic context is fetched separately with its own year and source URL. The two are never blended.</div></div>""", unsafe_allow_html=True)
+    <div class="wg-panel-desc">Global and India screening values: synthetic demonstration only. Published FAO food indicators and World Bank economic context are fetched separately with their reporting years and source URLs. The two are never blended.</div></div>""", unsafe_allow_html=True)
 
 
 st.sidebar.markdown('<div class="wg-brand">◎ WORLD<span class="wg-brand-dot">GUARD</span></div>'
                     '<div class="wg-brand-sub">FOOD INTELLIGENCE SYSTEM</div>', unsafe_allow_html=True)
 st.sidebar.write("")
 PAGES = ["Command Center", "Global Risk Map", "Country Intelligence", "India Radar",
-         "Crisis Simulator", "Early Warnings", "Data Explorer", "Methodology"]
+         "Crisis Simulator", "Early Warnings", "Evidence Lab", "Data Explorer", "Methodology"]
 icons = {"Command Center": "◈", "Global Risk Map": "◎", "Country Intelligence": "▣",
          "India Radar": "◉", "Crisis Simulator": "⚡", "Early Warnings": "△",
-         "Data Explorer": "▤", "Methodology": "◇"}
+         "Evidence Lab": "✦", "Data Explorer": "▤", "Methodology": "◇"}
 selected = st.sidebar.radio("NAVIGATION", PAGES, format_func=lambda x: f"{icons[x]}   {x}")
 st.sidebar.divider()
 st.sidebar.markdown('<span class="wg-pill">● SYSTEM DEMO ONLINE</span>', unsafe_allow_html=True)
@@ -163,7 +165,7 @@ st.sidebar.markdown("[Source & documentation](https://github.com/LogicLoopSona/w
 
 if selected == "Command Center":
     st.markdown("""<div class="wg-hero">
-      <div class="wg-overline">◈ GLOBAL VULNERABILITY INTELLIGENCE / WORLDGUARD v0.1</div>
+      <div class="wg-overline">◈ GLOBAL VULNERABILITY INTELLIGENCE / WORLDGUARD v0.2</div>
       <div class="wg-hero-title">See the signal.<br>Understand the cause.</div>
       <div class="wg-hero-sub">One explainable workspace connecting price pressure, economic exposure, agricultural stress and production vulnerability — with transparent data-quality rules.</div>
       <div style="margin-top:20px"><span class="wg-pill">PROTOTYPE / INTERACTIVE</span> &nbsp;
@@ -188,6 +190,7 @@ if selected == "Command Center":
                         f'<span style="float:right;color:#56e0c8;font-size:21px">{rec["gfvs"]:.0f}</span></div>'
                         f'<div class="wg-panel-desc">{rec["region"]} · {rec["band"]} · synthetic</div></div>',
                         unsafe_allow_html=True)
+    st.info("Need actual published food observations? Open Evidence Lab from the sidebar to compare FAO/WDI food metrics for India and other countries.")
     st.subheader("Four dimensions, one explainable signal")
     cols = st.columns(4)
     for col, (_, (label, weight)) in zip(cols, COMPONENTS.items()):
@@ -348,6 +351,96 @@ elif selected == "Early Warnings":
                 '<div class="wg-panel-desc">Alerts remain understandable and independently testable. '
                 'They can flag unusual combinations for analyst review, but do not replace field assessments or validated food-security classifications.</div></div>',unsafe_allow_html=True)
 
+elif selected == "Evidence Lab":
+    page_heading("PUBLISHED FOOD INDICATORS", "Evidence Lab",
+                 "Inspect real annual food and agriculture observations from FAO via World Bank WDI. Compare countries on the same indicator, unit and reporting year.")
+    st.markdown('<span class="wg-pill">PUBLISHED DATA · FAO / WORLD BANK</span>', unsafe_allow_html=True)
+    st.caption("These are published annual estimates, not a live emergency feed. They are not inputs to or validation of the synthetic GFVS.")
+    left, right = st.columns([1, 1.25], gap="large")
+    with left:
+        code = st.selectbox("Food indicator", list(EVIDENCE), format_func=lambda key: EVIDENCE[key]["label"])
+    with right:
+        choices = st.multiselect("Countries to compare (up to 4)", sorted(COUNTRIES.country),
+                                 default=["India", "Bangladesh"], max_selections=4)
+    start_year = st.slider("Start year", 2014, 2021, 2015)
+    end_year = datetime.now(timezone.utc).year
+    meta = EVIDENCE[code]
+    st.markdown(f'**{meta["label"]}** · {meta["unit"]}')
+    st.caption(meta["description"])
+    st.markdown(f'[Official indicator metadata and data](https://data.worldbank.org/indicator/{code})')
+    code_map = dict(zip(COUNTRIES.country, COUNTRIES.iso3))
+    codes = tuple(code_map[name] for name in choices)
+    query_key = (code, codes, start_year, end_year)
+    if st.button("Load published evidence", disabled=not choices, key="evidence-fetch"):
+        with st.spinner("Retrieving annual observations from World Bank WDI …"):
+            results = fetch_comparison(codes, code, start_year, end_year)
+            st.session_state["evidence_results"] = results
+            st.session_state["evidence_key"] = query_key
+            st.session_state["evidence_time"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if not choices:
+        st.info("Choose at least one country.")
+    elif st.session_state.get("evidence_key") != query_key:
+        st.info("Load evidence to retrieve the selected countries and indicator.")
+    else:
+        results = st.session_state["evidence_results"]
+        series = {name: results[code_map[name]]["values"] for name in choices}
+        years = list(range(start_year, end_year + 1))
+        rows, status = [], []
+        for name in choices:
+            iso3 = code_map[name]
+            observations = series[name]
+            latest = max(observations, default=None)
+            error = results[iso3]["error"]
+            status.append({"Country": name, "Observations": len(observations),
+                           "Latest year": str(latest) if latest is not None else "—",
+                           "Latest value": observations[latest] if latest is not None else None,
+                           "Status": ("Request failed" if error else "Available" if observations else "No published observations"),
+                           "Source": evidence_source_url(iso3, code)})
+            for year in years:
+                rows.append({"country": name, "iso3": iso3, "year": year, "indicator": code,
+                             "label": meta["label"], "value": observations.get(year), "unit": meta["unit"],
+                             "status": "observed" if year in observations else "request_failed" if error else "missing",
+                             "source": EVIDENCE_SOURCE, "source_url": evidence_source_url(iso3, code)})
+        st.caption(f'Retrieved: {st.session_state["evidence_time"]} · {EVIDENCE_SOURCE}')
+        st.subheader("Data coverage and latest published observations")
+        st.dataframe(pd.DataFrame(status), hide_index=True, use_container_width=True,
+                     column_config={"Source": st.column_config.LinkColumn("Source")})
+        if any(entry["error"] for entry in results.values()):
+            st.warning("One or more requests failed. Available countries are retained; failures are not treated as zero.")
+        frame = pd.DataFrame(rows)
+        if any(series.values()):
+            st.subheader("Historical evidence · actual reported years")
+            colors = ["#2dd4bf", "#7ab7ee", "#f6cc72", "#f18aa2"]
+            fig = go.Figure()
+            for i, name in enumerate(choices):
+                fig.add_trace(go.Scatter(x=years, y=[series[name].get(year) for year in years],
+                                         mode="lines+markers", name=name, connectgaps=False,
+                                         line=dict(color=colors[i], width=2.5),
+                                         hovertemplate="%{x}: %{y:,.2f}<extra>%{fullData.name}</extra>"))
+            fig.update_layout(xaxis_title="Reporting year", yaxis_title=meta["unit"],
+                              legend=dict(orientation="h", y=1.10))
+            fig.update_xaxes(dtick=1, tickformat="d")
+            st.plotly_chart(figure_style(fig, 410), use_container_width=True, config={"displaylogo": False})
+            st.caption("Gaps represent missing observations; no interpolation or synthetic trend is used.")
+            common = latest_common_year(series)
+            st.subheader("Comparable-year snapshot")
+            if common is None:
+                st.info("No single published year covers all selected countries. Change the selection; latest values from different years are not directly compared.")
+            else:
+                comparison = pd.DataFrame([{"Country": name, "Value": series[name][common]} for name in choices])
+                st.markdown(f"**Same reporting year: {common}**")
+                bar = px.bar(comparison, x="Country", y="Value", color="Country",
+                             color_discrete_sequence=colors, text_auto=".2f")
+                bar.update_layout(showlegend=False, yaxis_title=meta["unit"])
+                st.plotly_chart(figure_style(bar, 320), use_container_width=True)
+        else:
+            st.info("No data were returned for the selected countries and period. Choose another indicator or retry later.")
+        st.subheader("Evidence export")
+        st.download_button("Download published evidence CSV", frame.to_csv(index=False).encode("utf-8"),
+                           f"worldguard_{code}_evidence.csv", "text/csv")
+        st.caption("CSV includes requested years, missing-status flags, raw units, source URLs and indicator IDs. Missing values are blank, never zero.")
+    source_panel()
+
 elif selected == "Data Explorer":
     page_heading("SOURCE TRANSPARENCY", "Data Explorer",
                  "Inspect the demo dataset or request separately labeled published World Bank context.")
@@ -410,9 +503,9 @@ Country averages can conceal subnational crises. Climate and production stress a
 
 **Potential verified integrations:** [World Bank Open Data](https://data.worldbank.org/) · [FAOSTAT](https://www.fao.org/faostat/) · [WFP / HDX](https://data.humdata.org/) · [Agmarknet](https://agmarknet.gov.in/) · [India Meteorological Department](https://mausam.imd.gov.in/).
 
-**Technical transparency:** The scoring logic is isolated in `worldguard/scoring.py`; scenario logic is in `worldguard/scenarios.py`; rules in `worldguard/alerts.py`; optional published context in `worldguard/worldbank.py`.
+**Technical transparency:** The scoring logic is isolated in `worldguard/scoring.py`; scenario logic is in `worldguard/scenarios.py`; rules in `worldguard/alerts.py`; optional published context in `worldguard/worldbank.py`; food-indicator retrieval and common-year comparison in `worldguard/evidence.py`.
 """)
 
-st.markdown("""<div class="wg-foot">WORLDGUARD / v0.1 · Competition Build-track demonstrator · Synthetic score data only ·
-    Public sources available separately when connected · Not for emergency or public-policy decisions</div>""",
+st.markdown("""<div class="wg-foot">WORLDGUARD / v0.2 · Competition Build-track demonstrator · Synthetic GFVS scores ·
+    FAO and World Bank published evidence available separately · Not for emergency or public-policy decisions</div>""",
     unsafe_allow_html=True)
