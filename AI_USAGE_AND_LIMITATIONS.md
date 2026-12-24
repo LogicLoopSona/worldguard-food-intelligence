@@ -9,12 +9,13 @@ ChatGPT was used to draft the Streamlit UI, modular Python scoring functions, sy
 - Python source files compiled successfully with `python -m py_compile`.
 - The Python test suite ran locally: **13 passing tests**.
 - Plotly country and India chart objects serialized successfully in a direct smoke check.
+- GitHub upload succeeded after the repository permissions were updated. All 24 files were read back from `main` and matched the verified source ZIP before this documentation-only status update.
+- Python syntax compilation passed again after materializing the saved package; pytest was not installed in that later environment, so the 13-test result refers to the earlier run.
 
 ## Not yet verified
 
 - Streamlit full app runtime/GUI. The execution environment could not install Streamlit due to lack of network access, so the app was **not launched in a real Streamlit browser** here.
 - External World Bank API connectivity and responses (API format was tested with a mocked response; live network was not validated here).
-- GitHub upload: connected GitHub tool returned **403 Resource not accessible by integration** when trying to commit files.
 - Streamlit live app creation or public link: **not completed** in this environment.
 
 ## Technical and scientific caveats
